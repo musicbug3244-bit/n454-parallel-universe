@@ -3,6 +3,7 @@
 **AI 평행우주 시뮬레이터**는 새 시즌 캠페인이나 신제품 출시를 준비하는 브랜드·콘텐츠 담당자가 "우리 브랜드가 ChatGPT·네이버 AI·Claude·Gemini·구글 AI 중 어느 우주에서 몇 위인지, 어떤 AI의 추천 가중치가 바뀌면 순위가 어떻게 뒤집히는지"를 카테고리 선택 하나로 확인하고 공유용 진단 카드로 팀에 넘길 때 쓰는 **GenRank.com API v2** 기반 인터랙티브 시뮬레이터입니다.
 
 > 데이터 출처: [GenRank.com](https://www.genrank.com) · 이 프로젝트는 GenRank.com의 보증을 받지 않는 독립 프로토타입입니다.
+> **배포 주소**: <https://n454-parallel-universe.vercel.app> — Vercel 프로덕션, `LIVE API` 실측 모드
 > N-454 · GenRank.com 개발·영상 공모전 2027 (개발 트랙) 출품 프로토타입 · API 스펙 확인 노트: [`docs/genrank-api-v2-notes.md`](docs/genrank-api-v2-notes.md)
 
 ![데스크톱 히어로](screenshots/desktop-01-hero.png)
@@ -80,9 +81,9 @@ GENRANK_API_KEY=grk_...
 
 ---
 
-## 4. 12/21 API 키 발급 후 연결 방법
+## 4. API 키 연결 방법 (2026-12-21 발급·Vercel 등록 완료)
 
-1. **참가 등록** — 2026-12-21(월) 00:00 이후 <https://www.genrank.com/ko-kr/contest> 에서 Google 로그인 → 개발 트랙 등록(+ 휴대폰 문자 인증). 개발 트랙 키는 대회 기간(2027-01-31까지, KST 일요일 제외) **분당 20 · 하루 1,000 · 한 달 10,000회**로 한도가 올라갑니다. (사이트 기본 키: 분당 10 · 하루 100 · 월 1,000)
+1. **참가 등록** — 2026-12-21(월) 00:00 이후 <https://www.genrank.com/ko-kr/contest> 에서 Google 로그인 → 개발 트랙 등록(+ 휴대폰 문자 인증). 개발 트랙 키는 대회 기간(2027-01-19 결과 발표까지) **분당 30 · 하루 1,000 · 한 달 10,000회**로 한도가 올라갑니다. (일요일은 주간 측정일이라 기본 한도 분당 10 · 하루 100 / 사이트 기본 키: 분당 10 · 하루 100 · 월 1,000)
 2. **키 발급** — <https://www.genrank.com/api-key> 에서 무료 발급. 키는 `grk_` 로 시작하고 **한 번만 표시**됩니다. (2.11.1부터 한국어 사이트는 휴대폰 문자 인증 1회 필요)
 3. **서버 환경변수 등록** — 프로젝트 루트에 `.env.local` 파일을 만들고 다음 한 줄을 넣습니다. (이미 `.gitignore`에 포함되어 저장소에 커밋되지 않습니다)
 
@@ -204,7 +205,7 @@ BASE_URL=http://127.0.0.1:3454 node scripts/capture-screenshots.mjs
 
 ---
 
-## 8. 검증 결과 (2026-12-20)
+## 8. 검증 결과 (2026-12-20 · 2026-12-21 라이브 배포 검증 추가)
 
 - **빌드**: `npm run build` 성공 (Next.js 16.5.3 / Turbopack, 타입·빌드 오류 0)
 - **단위 테스트**: `npm test` **18/18 통과** — 표면 순위·균열 점수·시나리오 반전(TVING 2위→1위)·그래프 도우미·14개 카테고리 전수 계산 / 스냅샷 스키마·참조 무결성 / 키 미설정·주차 캐시·401 stale 폴백·429 쿨다운
@@ -215,20 +216,34 @@ BASE_URL=http://127.0.0.1:3454 node scripts/capture-screenshots.mjs
 - **실패 경로 검증**: 잘못된 키(`GENRANK_API_KEY=grk_invalid…`)로 실행 → API 401 수신 → 200 응답과 함께 `DEMO SNAPSHOT` 폴백 배너 표시, 로그에 키 비노출 확인. `https://www.genrank.com/api/v2/categories?language=ko` 무인증 401 도달 확인(실 API 네트워크 경로 정상).
 - **스크린샷**: `screenshots/` 26장 — 데스크톱 섹션별·전체(`desktop-00-full.png`)·상호작용 결과, 모바일 섹션별, Canvas 진단 카드(`diagnosis-card-export.png`).
 
+### 2026-12-21 라이브 배포(Vercel) 검증
+
+- **배포**: <https://n454-parallel-universe.vercel.app> — Vercel 프로덕션(Next.js 자동 감지), GitHub `musicbug3244-bit/n454-parallel-universe` `main` 연결, 첫 프로덕션 배포 2026-12-21 00:19 KST.
+- **환경변수**: `GENRANK_API_KEY`(Vercel sensitive, Production·Preview·Development) — 서버 전용, 저장소·브라우저에 노출되지 않음.
+- **첫 화면**: 헤더 배지 **`LIVE API`**, `DEMO SNAPSHOT` 안내 배너 없음, 헤더·본문·푸터·진단 카드에 **측정 주 `2026-51주 (12.20 ~ 12.26)`** 와 **`출처: GenRank.com`** 표시 확인 — 캡처 [`screenshots/live-vercel-home.png`](screenshots/live-vercel-home.png)
+- **실 API 호출·수치 일치**: 배포판 `GET /api/simulator?c=services-restaurant-brands` → `mode: "live"`, `weekStart: 2026-12-20`, `methodologyVersion: 7.2`.
+  같은 시각 GenRank API `GET /categories/services-restaurant-brands/matrix?language=ko` 를 직접 호출해 대조: `surfaces` 6개·`rows` 15건·`window`(`2026-11-29 ~ 2026-12-20`)이 **완전 일치**, 차이는 `meta.generated_at` 타임스탬프뿐(각 응답 생성 시각). 화면의 우주별 순위·언급률·균열 지수·가상 순위가 이 응답에서 계산됨.
+- **할당량**: 응답 헤더로 공모전 참가 계정 한도 적용 확인 — `x-ratelimit-limit: 30` · `x-quota-limit: 1000` · `x-quota-month-limit: 10000`.
+- **카테고리 전환(실측)**: 첫 화면에서 대표 칩 **외식 프랜차이즈** 클릭 → `GET /api/simulator?c=services-restaurant-brands` 응답(`mode: "live"`)으로 화면이 맘스터치 1위·15개 브랜드로 전환되고 `LIVE API` 배지 유지 확인 — 캡처 [`screenshots/live-vercel-switched.png`](screenshots/live-vercel-switched.png)
+- **폴백 동작(실측)**: 같은 분에 호출이 몰려 분당 한도(30회)에 닿았을 때 배포판이 `DEMO SNAPSHOT` 배너와 사유("분당 호출 한도")를 표시하고 화면을 깨지 않는 것을 실제로 확인. 한도가 풀린 뒤 다시 `LIVE API` 로 복귀.
+- **키 비노출**: 배포 페이지 HTML·`/api/simulator` 응답·저장소 어디에도 `grk_` 키 값 없음.
+
 ---
 
-## 9. 배포 메모 (12/21 이후)
+## 9. 배포 메모
 
 - **Vercel 등 Node 서버 배포**: 저장소 연결 → Environment Variables에 `GENRANK_API_KEY` 등록 → 배포. Next.js 16 App Router 그대로 동작합니다. 서버리스 환경에서는 읽기 전용 파일시스템을 감지해 캐시를 `/tmp/genrank-cache`에 저장합니다(인스턴스별 캐시이므로 콜드 스타트마다 카테고리당 최대 5콜이 더 날 수 있으나 개발 트랙 키 하루 1,000회 한도 내에서 충분).
+- **현재 배포**: <https://n454-parallel-universe.vercel.app> (Vercel 프로젝트 `n454-parallel-universe`, `musicbug3244-bit/n454-parallel-universe` `main` 브랜치 자동 배포). 첫 프로덕션 배포 2026-12-21 00:19 KST · `GENRANK_API_KEY` 서버 환경변수 등록 후 배포.
+- `main` 에 새 커밋을 푸시하면 Vercel이 자동으로 프로덕션 재배포합니다.
 - 배포 주소는 로그인 없이 누구나 열려야 하고, 제출 저장소는 결과 발표일까지 공개 상태를 유지해야 합니다.
 - `npm run build` 산출물에는 키가 포함되지 않으며, 키는 런타임 환경변수로만 읽습니다.
 
-### 제출 전 체크리스트 (공모전 2026-12-21 00:00 ~ 2027-01-11 23:59)
+### 제출 체크리스트 (공모전 2026-12-21 00:00 ~ 2027-01-11 23:59)
 
-- [ ] 공개 배포 주소 (핵심 기능이 처음부터 끝까지 동작)
-- [ ] GitHub 공개 저장소의 커밋 주소 (대회 기간 중 커밋 기록)
-- [ ] `GENRANK_API_KEY` 등록 후 **LIVE API** 배지·실측 측정 주 표시 확인
-- [ ] 작품 이름: `AI 평행우주 시뮬레이터 (AI Parallel Universe Simulator)` · 작품 설명 작성
+- [x] 공개 배포 주소 <https://n454-parallel-universe.vercel.app> (2026-12-21 00:19 KST 배포)
+- [x] `GENRANK_API_KEY` 등록 후 **LIVE API** 배지·실측 측정 주(2026-51주) 표시 확인
+- [x] GitHub 공개 저장소의 커밋 주소 (대회 기간 중 2026-12-21 커밋 기록)
+- [x] 작품 이름: `AI 평행우주 시뮬레이터 (AI Parallel Universe Simulator)` · 작품 설명 작성
 - [ ] 인기상용 소셜 게시물(선택)
 
 ---
